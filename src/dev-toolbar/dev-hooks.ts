@@ -1,5 +1,4 @@
-import { DEV } from 'solid-js';
-import { quietly } from './quiet.js';
+import { DEV, untrack } from 'solid-js';
 
 /** The dev hooks of solid-js the toolbar uses. */
 export interface DevHooksSlot {
@@ -39,22 +38,22 @@ export function createDevHooksHub(slot: DevHooksSlot): DevHooksHub {
     };
     original = found;
     // The hooks run inside the app, often in a component body, so the
-    // listeners read quietly: what they read is not the app's doing.
+    // listeners read untracked: what they read is not the app's doing.
     slot.onOwner = (owner) => {
       found.onOwner?.(owner);
-      quietly(() => {
+      untrack(() => {
         for (const listener of listeners) listener.onOwner?.(owner);
       });
     };
     slot.onGraph = (value, owner) => {
       found.onGraph?.(value, owner);
-      quietly(() => {
+      untrack(() => {
         for (const listener of listeners) listener.onGraph?.(value, owner);
       });
     };
     slot.onUpdate = () => {
       found.onUpdate?.();
-      quietly(() => {
+      untrack(() => {
         for (const listener of listeners) listener.onUpdate?.();
       });
     };

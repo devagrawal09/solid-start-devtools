@@ -1,6 +1,5 @@
-import { DEV } from 'solid-js';
+import { DEV, untrack } from 'solid-js';
 import { listenToDevHooks } from '../dev-hooks.js';
-import { quietly } from '../quiet.js';
 import { isSolidBuiltin } from './builtins.js';
 import { buildOwnershipTree, EMPTY_TREE, type OwnershipTree, type RawNode } from './tree.js';
 
@@ -173,7 +172,7 @@ export interface SnapshotOptions {
  */
 export function snapshotOwnershipTree(options?: SnapshotOptions): OwnershipTree {
   if (!isOwnershipAvailable()) return EMPTY_TREE;
-  return quietly(() => readTree(options));
+  return untrack(() => readTree(options));
 }
 
 function readTree(options?: SnapshotOptions): OwnershipTree {

@@ -8,9 +8,7 @@ import {
   untrack,
 } from 'solid-js';
 import { afterEach, describe, expect, it } from 'vitest';
-import { captureIssues, type IssueEvent } from './issues/tracker.js';
 import { snapshotOwnershipTree, startOwnershipTracking } from './ownership/registry.js';
-import { quietly } from './quiet.js';
 import { snapshotReactivityGraph, startReactivityTracking } from './reactivity/registry.js';
 
 // The label the runtime gives an untracked read it warns about, as in a component body.
@@ -39,7 +37,7 @@ describe('the devtools reading the app', () => {
     createRoot((dispose) => {
       stops.push(dispose);
       untrack(() => {
-        // The runtime lists the store's proxy beside the plain signals.
+        // The store registers its proxy in the owner's `_signals` list.
         const [state] = createStore({ items: [1, 2], label: 'x' });
         createEffect(
           () => count(),
@@ -57,22 +55,5 @@ describe('the devtools reading the app', () => {
     setCount(1);
     flush();
     expect(reads).toEqual([]);
-  });
-
-  it('leave what the runtime reports during a devtools read out of Health', async () => {
-    const [state] = createRoot(() => createStore({ label: 'x' }));
-    const captured: IssueEvent[] = [];
-    stops.push(captureIssues((added) => captured.push(...added.map((entry) => entry.event))));
-    const reads = strictReads();
-
-    // A strict-read scope opened inside a devtools read still reports to the
-    // console, but it is not the app's finding.
-    quietly(() => untrack(() => state.label, COMPONENT_BODY));
-    // The same read by the app is.
-    untrack(() => state.label, COMPONENT_BODY);
-    await Promise.resolve();
-
-    expect(reads).toEqual(['label', 'label']);
-    expect(captured.map((event) => event.nodeName)).toEqual(['label']);
   });
 });
