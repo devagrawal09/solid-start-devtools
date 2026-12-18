@@ -81,7 +81,7 @@
   overflow: hidden;
 }
 
-[data-solid-rx-map-frame] > iframe {
+[data-solid-rx-map-frame] > :not([data-solid-rx-map-failed]) {
   position: absolute;
   inset: 0;
 
@@ -90,4 +90,11 @@
   height: 100%;
 
   border: 0;
+}
+
+[data-solid-rx-map-failed] {
+  margin: 0;
+  padding: 0.75rem;
+
+  color: var(--start-dt-text-muted);
 }

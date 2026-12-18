@@ -643,6 +643,22 @@ test('hosts the ReactiveScript map only when the app registers one', async ({ pa
   await expect(other.getByRole('tab', { name: 'ReactiveScript map', exact: true })).toHaveCount(0);
 });
 
+test('says so when the ReactiveScript map fails to mount', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    Reflect.set(globalThis, '__RX__', {
+      mount() {
+        throw new Error('no map');
+      },
+    });
+  });
+  await openTab(page, 'Ownership');
+  await page.getByRole('tab', { name: 'ReactiveScript map', exact: true }).click();
+  await expect(page.locator('[data-solid-rx-map-failed]')).toHaveText(
+    'The map did not load. The console has the error.',
+  );
+});
+
 test('lists runtime issues', async ({ page }) => {
   await page.goto('/');
 

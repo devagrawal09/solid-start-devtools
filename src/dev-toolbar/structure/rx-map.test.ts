@@ -58,11 +58,12 @@ describe('mountRxMap', () => {
   it('mounts into the element and disposes once', () => {
     const dispose = vi.fn();
     const host: RxMapHost = { mount: vi.fn(() => dispose) };
-    const unmount = mountRxMap(host, el);
+    const map = mountRxMap(host, el);
     expect(host.mount).toHaveBeenCalledWith(el);
+    expect(map.mounted).toBe(true);
     expect(dispose).not.toHaveBeenCalled();
-    unmount();
-    unmount();
+    map.dispose();
+    map.dispose();
     expect(dispose).toHaveBeenCalledTimes(1);
   });
 
@@ -73,14 +74,18 @@ describe('mountRxMap', () => {
         throw new Error('no map');
       },
     };
-    expect(() => mountRxMap(failing, el)()).not.toThrow();
+    const failed = mountRxMap(failing, el);
+    expect(failed.mounted).toBe(false);
+    expect(() => failed.dispose()).not.toThrow();
     const throwing: RxMapHost = {
       mount: () => () => {
         throw new Error('no dispose');
       },
     };
-    expect(() => mountRxMap(throwing, el)()).not.toThrow();
-    expect(warn).toHaveBeenCalledTimes(2);
+    expect(() => mountRxMap(throwing, el).dispose()).not.toThrow();
+    const empty = { mount: () => undefined } as unknown as RxMapHost;
+    expect(mountRxMap(empty, el).mounted).toBe(false);
+    expect(warn).toHaveBeenCalledTimes(3);
     warn.mockRestore();
   });
 });

@@ -1,7 +1,9 @@
 /**
  * The ReactiveScript map. An app compiled from `.rx` files can register a live
  * map of its reactive graph on `globalThis.__RX__` in development. The toolbar
- * only hosts it: it never imports a ReactiveScript package.
+ * only hosts it: it never imports a ReactiveScript package. The map is
+ * `@reactivescript/map/live`, in tooling/rx-map of
+ * https://github.com/solidjs/reactivescript (not released yet).
  */
 
 /** What the app puts on `globalThis.__RX__`. The toolbar only calls `mount`. */
@@ -48,27 +50,38 @@ export function stepStructureMode(
   return modes[(index + step + modes.length) % modes.length];
 }
 
+/** A mounted map: whether it drew, and how to take it out. */
+export interface RxMapMount {
+  /** False when `mount` threw or returned no dispose function. */
+  mounted: boolean;
+  /** Takes the map out once, however often it is called. */
+  dispose(): void;
+}
+
 /**
- * Mounts the map into `el`. The function it returns takes the map out once,
- * however often it is called. A map that fails to mount is reported and leaves
+ * Mounts the map into `el`. A map that fails to mount is reported and leaves
  * the toolbar alone.
  */
-export function mountRxMap(host: RxMapHost, el: HTMLElement): () => void {
+export function mountRxMap(host: RxMapHost, el: HTMLElement): RxMapMount {
   let dispose: (() => void) | undefined;
   try {
     const result = host.mount(el);
     if (typeof result === 'function') dispose = result;
+    else console.warn('[solid dev toolbar] the ReactiveScript map returned no dispose function');
   } catch (error) {
     console.warn('[solid dev toolbar] failed to mount the ReactiveScript map', error);
   }
-  return () => {
-    const current = dispose;
-    dispose = undefined;
-    if (!current) return;
-    try {
-      current();
-    } catch (error) {
-      console.warn('[solid dev toolbar] failed to unmount the ReactiveScript map', error);
-    }
+  return {
+    mounted: dispose !== undefined,
+    dispose() {
+      const current = dispose;
+      dispose = undefined;
+      if (!current) return;
+      try {
+        current();
+      } catch (error) {
+        console.warn('[solid dev toolbar] failed to unmount the ReactiveScript map', error);
+      }
+    },
   };
 }

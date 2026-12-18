@@ -38,6 +38,7 @@ import { excludeOwner, includeOwner } from './ownership/registry.js';
 import { excludeReactiveOwner, includeReactiveOwner } from './reactivity/registry.js';
 import { startTimeline, TimelineBuilder, type TimelineEntry } from './timeline/tracker.js';
 import type { PaletteTarget } from './palette/search.js';
+import type { StructureMode } from './structure/rx-map.js';
 import { SignalHistory } from './structure/signal-history.js';
 import './index.css';
 
@@ -48,8 +49,6 @@ const CommandPalette = clientOnly(() => import('./palette/index.js'), { lazy: tr
 
 /** A view of the dock. */
 type Tab = 'health' | 'activity' | 'structure';
-/** Map is offered only while the app has a ReactiveScript map. The view falls back to Owners. */
-type StructureMode = 'owners' | 'graph' | 'map';
 
 const VIEWS: { value: Tab; label: string }[] = [
   { value: 'health', label: 'Health' },

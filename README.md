@@ -171,11 +171,13 @@ production build of the runtime. It only watches while it is open.
 
 An app written in ReactiveScript can register a live map of its reactive graph in
 development, by setting `globalThis.__RX__` to an object with a `mount(element)` function
-that returns a dispose function. `@reactivescript/map/live` does this from the app's dev
-entry. The Structure view then has a third chip, **Map**, which mounts the map into the
-view, and lights the nodes each update changed.
+that returns a dispose function. The map from
+[ReactiveScript](https://github.com/solidjs/reactivescript) (`@reactivescript/map/live`, not
+released yet) does this from the app's dev entry. The Structure view then has a third chip,
+**Map**, which mounts the map into the view. If the map fails to mount, the pane says so.
 
-The toolbar looks for `__RX__` each time the view opens, and takes the map out again when you
+The toolbar looks for `__RX__` each time the view opens. A map registered while the view is
+open shows up the next time you open it. The toolbar takes the map out again when you
 leave Map or close the dock. It does not depend on any ReactiveScript package. On a page with
 no map, a remembered Map chip falls back to Owners.
 

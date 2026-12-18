@@ -108,7 +108,14 @@ interface RxMapPaneProps {
 function RxMapPane(props: RxMapPaneProps): JSX.Element {
   let frame: HTMLDivElement | undefined;
   const host = props.host;
-  onSettled(() => (frame ? mountRxMap(host, frame) : undefined));
+  const [failed, setFailed] = createSignal(false);
+  onSettled(() => {
+    if (!frame) return;
+    const map = mountRxMap(host, frame);
+    // A map that did not draw would leave blank space under the chips.
+    if (!map.mounted) setFailed(true);
+    return map.dispose;
+  });
 
   return (
     <div data-solid-dev-toolbar-panel>
@@ -119,7 +126,11 @@ function RxMapPane(props: RxMapPaneProps): JSX.Element {
           ref={(element) => {
             frame = element;
           }}
-        />
+        >
+          <Show when={failed()}>
+            <p data-solid-rx-map-failed>The map did not load. The console has the error.</p>
+          </Show>
+        </div>
       </div>
     </div>
   );
